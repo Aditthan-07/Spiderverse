@@ -38,7 +38,7 @@ Traditional web-based action games often struggle with input latency, bloated bu
   - Physics-driven angular pendulum swinging with dynamic momentum pumping (`D` / `→`) and reverse braking (`A` / `←`).
   - **Apex Catapult Launch**: Release swings precisely at the forward arc apex to slingshot high above skyscraper rooftops.
 
-- **💥 Projectile Combat & Web-Shooters (`Spacebar`)**:
+- **💥 Projectile Combat & Web-Shooters (`J` / Right-Click)**:
   - Fire high-velocity web projectiles to damage oncoming hostiles.
   - Temporarily immobilize and tangle enemies in mid-air with freeze-stun mechanics.
 

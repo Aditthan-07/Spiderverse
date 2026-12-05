@@ -229,7 +229,7 @@
         }
     };
 
-    // --- SPACEBAR WEB SHOOTERS ---
+    // --- WEB SHOOTERS (J / RIGHT-CLICK) ---
 
     /**
      * Fires a web projectile if ammo is available, applying Spider-Sense damage/speed boosts.
