@@ -36,6 +36,11 @@
         }
     };
 
+    /**
+     * Collectible floating powerup item (AMMO, HEALTH, BOOST, or SCORE).
+     * @constructor
+     * @param {{x?: number, y?: number, type?: Object}} opts
+     */
     function Powerup(opts) {
         this.x = opts.x || 0;
         this.baseY = opts.y || 0;
@@ -47,6 +52,10 @@
         this.scale = 1.0;
     }
 
+    /**
+     * Selects a weighted random powerup definition from `POWERUP_TYPES`.
+     * @returns {Object}
+     */
     Powerup.prototype.getRandomType = function() {
         var rand = Math.random() * 100;
         if (rand < 45) return POWERUP_TYPES.AMMO;
@@ -125,6 +134,11 @@
         ctx.restore();
     };
 
+    /**
+     * Checks circle-to-AABB overlap with the player hitbox and applies the powerup on pickup.
+     * @param {Object} player
+     * @returns {boolean} True if collected on this check.
+     */
     Powerup.prototype.checkCollisionWithPlayer = function(player) {
         if (this.collected) return false;
         var pBox = player.getHitbox();
@@ -143,6 +157,10 @@
         return false;
     };
 
+    /**
+     * Grants the powerup effect to the player and triggers feedback audio/popups.
+     * @param {Object} player
+     */
     Powerup.prototype.applyToPlayer = function(player) {
         var fx = window.WebSlingerEffects;
         var audio = window.WebSlingerAudio;
