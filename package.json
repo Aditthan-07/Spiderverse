@@ -1,0 +1,10 @@
+{
+  "name": "spiderverse-web-slinger",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HTML5 Canvas momentum-driven web-swinging superhero arcade game.",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check": "node -e \"const fs=require('fs'),cp=require('child_process');for(const f of fs.readdirSync('js'))if(f.endsWith('.js'))cp.execFileSync(process.execPath,['--check','js/'+f],{stdio:'inherit'})\""
+  }
+}

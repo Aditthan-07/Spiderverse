@@ -1,0 +1,209 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const ROOT = path.resolve(__dirname, '..');
+
+function loadModule(relPath, sandbox) {
+    const code = fs.readFileSync(path.join(ROOT, relPath), 'utf8');
+    vm.runInContext(code, sandbox, { filename: relPath });
+}
+
+function createBaseSandbox() {
+    const store = new Map();
+    const noop = () => {};
+    const mockCanvas = {
+        width: 960,
+        height: 540,
+        style: {},
+        addEventListener: noop,
+        getContext: () => ({
+            save: noop,
+            restore: noop,
+            translate: noop,
+            rotate: noop,
+            scale: noop,
+            clearRect: noop,
+            fillRect: noop,
+            strokeRect: noop,
+            beginPath: noop,
+            closePath: noop,
+            moveTo: noop,
+            lineTo: noop,
+            arc: noop,
+            ellipse: noop,
+            fill: noop,
+            stroke: noop,
+            fillText: noop,
+            strokeText: noop,
+            drawImage: noop,
+            createLinearGradient: () => ({ addColorStop: noop }),
+            createRadialGradient: () => ({ addColorStop: noop })
+        })
+    };
+
+    const windowObj = {
+        addEventListener: noop,
+        removeEventListener: noop,
+        innerWidth: 1280,
+        innerHeight: 720,
+        localStorage: {
+            getItem: (k) => (store.has(k) ? store.get(k) : null),
+            setItem: (k, v) => store.set(k, String(v)),
+            removeItem: (k) => store.delete(k)
+        }
+    };
+    windowObj.window = windowObj;
+
+    const sandbox = vm.createContext({
+        window: windowObj,
+        localStorage: windowObj.localStorage,
+        document: {
+            getElementById: (id) => (id === 'game-canvas' ? mockCanvas : null),
+            querySelectorAll: () => []
+        },
+        Image: function MockImage() {
+            this.complete = false;
+            this.naturalWidth = 0;
+            this.naturalHeight = 0;
+        },
+        Audio: function MockAudio() {
+            this.loop = false;
+            this.volume = 1;
+            this.paused = true;
+            this.addEventListener = noop;
+            this.play = () => Promise.resolve();
+            this.pause = noop;
+        },
+        performance: { now: () => 0 },
+        requestAnimationFrame: noop,
+        console,
+        Math,
+        Object,
+        JSON,
+        parseInt,
+        parseFloat,
+        setTimeout
+    });
+
+    return { sandbox, windowObj, mockCanvas, store };
+}
+
+test('all JS files parse without syntax errors', () => {
+    const jsDir = path.join(ROOT, 'js');
+    const files = fs.readdirSync(jsDir).filter((f) => f.endsWith('.js'));
+    assert.ok(files.length >= 13);
+    for (const file of files) {
+        const src = fs.readFileSync(path.join(jsDir, file), 'utf8');
+        assert.doesNotThrow(() => new vm.Script(src, { filename: file }));
+    }
+});
+
+test('referenced scripts, styles, sprites, and audio assets exist on disk', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const assetMatches = [
+        ...html.matchAll(/(?:src|href)="(js\/[^"]+|css\/[^"]+|images\/[^"]+)"/g)
+    ].map((m) => m[1]);
+
+    assert.ok(assetMatches.length > 0);
+    for (const rel of assetMatches) {
+        assert.ok(fs.existsSync(path.join(ROOT, rel)), `Missing asset referenced in index.html: ${rel}`);
+    }
+
+    for (const jsFile of ['js/audio.js', 'js/enemy.js', 'js/player.js']) {
+        const src = fs.readFileSync(path.join(ROOT, jsFile), 'utf8');
+        const refs = [...src.matchAll(/['"]((?:audio|images)\/[^'"]+)['"]/g)].map((m) => m[1]);
+        for (const rel of refs) {
+            assert.ok(fs.existsSync(path.join(ROOT, rel)), `Missing asset referenced in ${jsFile}: ${rel}`);
+        }
+    }
+});
+
+test('WebSlingerStorage tracks high scores, stats, settings, and resets cleanly', () => {
+    const { sandbox, windowObj, store } = createBaseSandbox();
+    loadModule('js/storage.js', sandbox);
+    const storage = windowObj.WebSlingerStorage;
+
+    assert.equal(storage.getHighScore(), 0);
+    assert.equal(storage.setHighScore(1500), true);
+    assert.equal(storage.setHighScore(1200), false);
+    assert.equal(storage.getHighScore(), 1500);
+    assert.ok(store.has('webslinger_game_save_v2'));
+
+    const isNew = storage.recordGameStats({
+        score: 2500,
+        distance: 420,
+        combo: 6,
+        enemiesDefeated: 9
+    });
+    assert.equal(isNew, true);
+    assert.equal(storage.getHighScore(), 2500);
+
+    storage.updateSettings({ difficulty: 'hard' });
+    assert.equal(storage.getSettings().difficulty, 'hard');
+
+    storage.resetStats();
+    assert.equal(storage.getHighScore(), 0);
+    assert.equal(storage.getSettings().difficulty, 'hard');
+});
+
+test('WebSlingerCamera handles lookahead clamping and screen-shake trauma', () => {
+    const { sandbox, windowObj, mockCanvas } = createBaseSandbox();
+    loadModule('js/storage.js', sandbox);
+    loadModule('js/camera.js', sandbox);
+
+    const camera = new windowObj.WebSlingerCamera(mockCanvas);
+    camera.update(100, 1);
+    assert.equal(camera.x, 0);
+
+    camera.update(680, 1);
+    assert.equal(camera.x, 500);
+
+    camera.addTrauma(0.6);
+    camera.addTrauma(0.8);
+    assert.equal(camera.trauma, 1.0);
+
+    camera.reset();
+    assert.equal(camera.x, 0);
+    assert.equal(camera.trauma, 0);
+
+    windowObj.WebSlingerStorage.updateSettings({ screenShake: false });
+    camera.addTrauma(0.5);
+    assert.equal(camera.trauma, 0);
+});
+
+test('WebSlingerCity finds valid forward/overhead web anchors', () => {
+    const { sandbox, windowObj, mockCanvas } = createBaseSandbox();
+    loadModule('js/city.js', sandbox);
+
+    const city = new windowObj.WebSlingerCity({ canvas: mockCanvas, ctx: mockCanvas.getContext('2d') });
+    assert.ok(city.buildings.length >= 6);
+
+    const anchor = city.findBestAnchor(120, 260);
+    assert.ok(anchor !== null);
+    assert.equal(typeof anchor.x, 'number');
+    assert.equal(typeof anchor.y, 'number');
+});
+
+test('WebSlingerGame.prototype.rectIntersect evaluates AABB overlaps accurately', () => {
+    const { sandbox, windowObj } = createBaseSandbox();
+    loadModule('js/game.js', sandbox);
+
+    const rectIntersect = windowObj.WebSlingerGame.prototype.rectIntersect;
+    assert.equal(
+        rectIntersect({ x: 0, y: 0, width: 20, height: 20 }, { x: 10, y: 10, width: 20, height: 20 }),
+        true
+    );
+    assert.equal(
+        rectIntersect({ x: 0, y: 0, width: 20, height: 20 }, { x: 30, y: 0, width: 20, height: 20 }),
+        false
+    );
+    assert.equal(
+        rectIntersect({ x: 0, y: 0, width: 20, height: 20 }, { x: 0, y: 30, width: 20, height: 20 }),
+        false
+    );
+});
