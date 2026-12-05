@@ -207,3 +207,29 @@ test('WebSlingerGame.prototype.rectIntersect evaluates AABB overlaps accurately'
         false
     );
 });
+
+test('Enemy and LevelManager scale speed and cooldowns with difficultyMultiplier', () => {
+    const { sandbox, windowObj, mockCanvas } = createBaseSandbox();
+    loadModule('js/enemy.js', sandbox);
+    loadModule('js/level.js', sandbox);
+
+    const normalGame = { canvas: mockCanvas, ctx: mockCanvas.getContext('2d'), difficultyMultiplier: 1.0, enemies: [] };
+    const hardGame = { canvas: mockCanvas, ctx: mockCanvas.getContext('2d'), difficultyMultiplier: 1.35, enemies: [] };
+    const easyGame = { canvas: mockCanvas, ctx: mockCanvas.getContext('2d'), difficultyMultiplier: 0.8, enemies: [] };
+
+    const normalDrone = new windowObj.WebSlingerEnemy(normalGame, { type: 'DRONE' });
+    const hardDrone = new windowObj.WebSlingerEnemy(hardGame, { type: 'DRONE' });
+    const easyDrone = new windowObj.WebSlingerEnemy(easyGame, { type: 'DRONE' });
+
+    assert.equal(normalDrone.speed, 55);
+    assert.ok(hardDrone.speed > normalDrone.speed);
+    assert.ok(easyDrone.speed < normalDrone.speed);
+    assert.ok(hardDrone.shootCooldown < normalDrone.shootCooldown);
+    assert.ok(easyDrone.shootCooldown > normalDrone.shootCooldown);
+
+    const normalLevel = new windowObj.WebSlingerLevelManager(normalGame);
+    const hardLevel = new windowObj.WebSlingerLevelManager(hardGame);
+    normalLevel.onEnemyDefeated();
+    hardLevel.onEnemyDefeated();
+    assert.ok(hardLevel.spawnTimer < normalLevel.spawnTimer);
+});

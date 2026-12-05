@@ -77,8 +77,9 @@
      * Advances the level kill counter and triggers `levelUp()` once the stage quota is met.
      */
     LevelManager.prototype.onEnemyDefeated = function() {
+        var diffMult = this.game.difficultyMultiplier || 1.0;
         this.villainsDefeatedInLevel++;
-        this.spawnTimer = this.spawnCooldown; // Generous breathing room after defeat
+        this.spawnTimer = this.spawnCooldown / diffMult; // Generous breathing room after defeat
 
         if (this.villainsDefeatedInLevel >= this.currentConfig.villainsRequired) {
             this.levelUp();
@@ -130,8 +131,9 @@
         var activeEnemies = this.game.enemies.filter(function(e) { return !e.isDead; }).length;
 
         if (activeEnemies < this.currentConfig.maxConcurrentEnemies && this.spawnTimer <= 0) {
+            var diffMult = this.game.difficultyMultiplier || 1.0;
             this.spawnNextVillain();
-            this.spawnTimer = 9.0; // Wait before next spawn if allowed
+            this.spawnTimer = 9.0 / diffMult; // Wait before next spawn if allowed
         }
     };
 

@@ -153,6 +153,10 @@
             this.isClinging = true;
         }
 
+        var diffMult = this.game.difficultyMultiplier || 1.0;
+        this.speed *= diffMult;
+        this.shootCooldown = this.shootCooldown / diffMult;
+
         this.health = this.maxHealth;
         this.shootTimer = 0.8; // Initial grace period upon spawn before shooting
         this.direction = -1;
