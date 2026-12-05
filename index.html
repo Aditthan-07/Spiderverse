@@ -39,7 +39,7 @@
 <body>
     <div id="game-app">
         <div id="canvas-container">
-            <canvas id="game-canvas" width="960" height="540"></canvas>
+            <canvas id="game-canvas" width="960" height="540" aria-label="Spiderverse game canvas"></canvas>
 
             <!-- GAMEPLAY HUD -->
             <div id="hud">
@@ -86,8 +86,8 @@
                             <div class="hud-hs-label">BEST RECORD</div>
                             <div id="hud-highscore">0</div>
                         </div>
-                        <button class="hud-icon-btn" id="hud-mute-toggle" title="Toggle Sound">🔊</button>
-                        <button class="hud-icon-btn" id="btn-pause" title="Pause Game">⏸</button>
+                        <button class="hud-icon-btn" id="hud-mute-toggle" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+                        <button class="hud-icon-btn" id="btn-pause" title="Pause Game" aria-label="Pause Game">⏸</button>
                     </div>
                 </div>
 
@@ -135,9 +135,9 @@
             <!-- MODALS OVERLAY -->
             <div id="modal-overlay">
                 <!-- PAUSE MODAL -->
-                <div class="modal-card" id="modal-pause">
+                <div class="modal-card" id="modal-pause" role="dialog" aria-modal="true" aria-labelledby="modal-pause-title">
                     <div class="modal-header">
-                        <h2 class="modal-title">MISSION PAUSED</h2>
+                        <h2 class="modal-title" id="modal-pause-title">MISSION PAUSED</h2>
                     </div>
                     <div class="modal-content">
                         <p style="text-align: center; margin-bottom: 15px;">Mid-air pause! The city awaits your heroics.</p>
@@ -150,9 +150,9 @@
                 </div>
 
                 <!-- GAME OVER MODAL -->
-                <div class="modal-card" id="modal-gameover">
+                <div class="modal-card" id="modal-gameover" role="dialog" aria-modal="true" aria-labelledby="modal-gameover-title">
                     <div class="modal-header">
-                        <h2 class="modal-title title-gameover">PATROL OVER</h2>
+                        <h2 class="modal-title title-gameover" id="modal-gameover-title">PATROL OVER</h2>
                     </div>
                     <div class="modal-content">
                         <div id="go-cause">K.O. IN ACTION</div>
@@ -187,10 +187,10 @@
                 </div>
 
                 <!-- HOW TO PLAY MODAL -->
-                <div class="modal-card" id="modal-how-to-play">
+                <div class="modal-card" id="modal-how-to-play" role="dialog" aria-modal="true" aria-labelledby="modal-howto-title">
                     <div class="modal-header">
-                        <h2 class="modal-title">WEB-SWINGING GUIDE</h2>
-                        <button class="modal-close">&times;</button>
+                        <h2 class="modal-title" id="modal-howto-title">WEB-SWINGING GUIDE</h2>
+                        <button class="modal-close" aria-label="Close How to Play dialog">&times;</button>
                     </div>
                     <div class="modal-content">
                         <div class="instructions-list">
@@ -255,10 +255,10 @@
                 </div>
 
                 <!-- SETTINGS MODAL -->
-                <div class="modal-card" id="modal-settings">
+                <div class="modal-card" id="modal-settings" role="dialog" aria-modal="true" aria-labelledby="modal-settings-title">
                     <div class="modal-header">
-                        <h2 class="modal-title">SETTINGS</h2>
-                        <button class="modal-close">&times;</button>
+                        <h2 class="modal-title" id="modal-settings-title">SETTINGS</h2>
+                        <button class="modal-close" aria-label="Close Settings dialog">&times;</button>
                     </div>
                     <div class="modal-content">
                         <div class="settings-form">
