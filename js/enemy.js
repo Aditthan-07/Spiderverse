@@ -20,6 +20,12 @@
     }
 
     // --- ENEMY PROJECTILE (Pumpkin Bombs & Lasers) ---
+    /**
+     * Projectile fired by aerial enemies (Pumpkin Bombs, Energy Lasers, or Knives).
+     * @constructor
+     * @param {Object} game
+     * @param {Object} opts
+     */
     function EnemyProjectile(game, opts) {
         this.game = game;
         this.ctx = game.ctx;
@@ -87,6 +93,10 @@
         ctx.restore();
     };
 
+    /**
+     * Returns the axis-aligned bounding box for collision checks.
+     * @returns {{x: number, y: number, width: number, height: number}}
+     */
     EnemyProjectile.prototype.getHitbox = function() {
         return {
             x: this.x - this.radius,
@@ -97,6 +107,12 @@
     };
 
     // --- ENEMY MAIN CLASS ---
+    /**
+     * Enemy entity supporting `GLIDER`, `DRONE`, and `BRUTE` villain archetypes.
+     * @constructor
+     * @param {Object} game
+     * @param {{type?: string, x?: number, y?: number}} [opts]
+     */
     function Enemy(game, opts) {
         this.game = game;
         this.canvas = game.canvas;
@@ -146,6 +162,11 @@
         this.isDead = false;
     }
 
+    /**
+     * Updates enemy movement, web-tangle decay, and attack cooldowns.
+     * @param {number} dt
+     * @param {Object} player
+     */
     Enemy.prototype.update = function(dt, player) {
         this.animTime += dt;
 
@@ -220,6 +241,10 @@
         this.game.addEnemyProjectile(p);
     };
 
+    /**
+     * Applies web damage and tangles the enemy, triggering defeat when health reaches zero.
+     * @param {number} damage
+     */
     Enemy.prototype.hitWithWeb = function(damage) {
         this.health -= damage;
         this.wasDamagedTimer = 0.2;
@@ -235,6 +260,9 @@
         }
     };
 
+    /**
+     * Marks the enemy defeated, awards score, spawns explosion FX, and rolls powerup drops.
+     */
     Enemy.prototype.die = function() {
         this.isDead = true;
         this.game.addScore(this.scoreValue);
