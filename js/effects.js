@@ -5,6 +5,11 @@
 (function(window) {
     'use strict';
 
+    /**
+     * Single visual particle supporting circle, web-strand, and spark shapes.
+     * @constructor
+     * @param {Object} opts
+     */
     function Particle(opts) {
         this.x = opts.x || 0;
         this.y = opts.y || 0;
@@ -69,6 +74,11 @@
     };
 
     // Comic Burst Text (e.g. "THWIP!", "POW!", "COMBO x3!")
+    /**
+     * Floating comic-book callout text (e.g., "THWIP!", "POW!", "COMBO x3!").
+     * @constructor
+     * @param {Object} opts
+     */
     function ComicPopup(opts) {
         this.text = opts.text || 'BAM!';
         this.x = opts.x || 0;
@@ -149,16 +159,28 @@
         ctx.restore();
     };
 
+    /**
+     * Coordinates particle bursts and comic callout popups across the canvas.
+     * @constructor
+     */
     function EffectsManager() {
         this.particles = [];
         this.popups = [];
     }
 
+    /**
+     * Clears all active particles and comic popups.
+     */
     EffectsManager.prototype.reset = function() {
         this.particles = [];
         this.popups = [];
     };
 
+    /**
+     * Spawns a burst of web strands and a "THWIP!" popup at an impact point.
+     * @param {number} x
+     * @param {number} y
+     */
     EffectsManager.prototype.addWebImpact = function(x, y) {
         // Burst of glowing web strands & sparks
         for (var i = 0; i < 14; i++) {
@@ -181,6 +203,12 @@
         this.addPopup(x, y - 10, 'THWIP!', '#70d6ff');
     };
 
+    /**
+     * Spawns combat impact sparks and a "POW!" or "BAM!" popup.
+     * @param {number} x
+     * @param {number} y
+     * @param {number} damage
+     */
     EffectsManager.prototype.addCombatHit = function(x, y, damage) {
         // Orange/Red spark burst
         for (var i = 0; i < 16; i++) {
@@ -243,6 +271,11 @@
         }
     };
 
+    /**
+     * Spawns a radial explosion burst and a "BOOM!" popup.
+     * @param {number} x
+     * @param {number} y
+     */
     EffectsManager.prototype.addExplosion = function(x, y) {
         for (var i = 0; i < 24; i++) {
             var angle = Math.random() * Math.PI * 2;
@@ -277,6 +310,14 @@
         }));
     };
 
+    /**
+     * Adds a comic text popup at the given world position.
+     * @param {number} x
+     * @param {number} y
+     * @param {string} text
+     * @param {string} [color='#f1c40f']
+     * @param {number} [size=22]
+     */
     EffectsManager.prototype.addPopup = function(x, y, text, color, size) {
         this.popups.push(new ComicPopup({
             x: x,
