@@ -48,6 +48,11 @@
         }
     ];
 
+    /**
+     * Coordinates villain wave progression, stage transitions, and spawn pacing.
+     * @constructor
+     * @param {Object} game
+     */
     function LevelManager(game) {
         this.game = game;
         this.currentLevel = 1;
@@ -57,6 +62,9 @@
         this.spawnTimer = 2.8;
     }
 
+    /**
+     * Resets wave progression back to Level 1.
+     */
     LevelManager.prototype.reset = function() {
         this.currentLevel = 1;
         this.villainsDefeatedInLevel = 0;
@@ -65,6 +73,9 @@
         this.spawnTimer = 2.8;
     };
 
+    /**
+     * Advances the level kill counter and triggers `levelUp()` once the stage quota is met.
+     */
     LevelManager.prototype.onEnemyDefeated = function() {
         this.villainsDefeatedInLevel++;
         this.spawnTimer = this.spawnCooldown; // Generous breathing room after defeat
@@ -74,6 +85,9 @@
         }
     };
 
+    /**
+     * Increments the current stage, restores ammo/health rewards, and updates the mission banner.
+     */
     LevelManager.prototype.levelUp = function() {
         this.currentLevel++;
         this.villainsDefeatedInLevel = 0;
@@ -105,6 +119,10 @@
         }
     };
 
+    /**
+     * Counts down the spawn timer and spawns the next villain when capacity allows.
+     * @param {number} dt
+     */
     LevelManager.prototype.update = function(dt) {
         this.spawnTimer -= dt;
 
@@ -117,6 +135,9 @@
         }
     };
 
+    /**
+     * Spawns an enemy from the current stage's `enemyPool` ahead of the viewport.
+     */
     LevelManager.prototype.spawnNextVillain = function() {
         var pool = this.currentConfig.enemyPool;
         var type = pool[Math.floor(Math.random() * pool.length)];
