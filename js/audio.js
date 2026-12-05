@@ -13,6 +13,10 @@
         { name: "Friendly Hero", src: "audio/60-theme-song.mp3" }
     ];
 
+    /**
+     * Manages background music playback and procedural Web Audio API sound effects.
+     * @constructor
+     */
     function AudioManager() {
         this.ctx = null;
         this.currentTrackIndex = 0;
@@ -37,6 +41,9 @@
         this.initBgm();
     }
 
+    /**
+     * Initializes the Web Audio context and registers first-gesture autoplay unlock listeners.
+     */
     AudioManager.prototype.initAudioContext = function() {
         var self = this;
         var AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -66,6 +73,9 @@
         });
     };
 
+    /**
+     * Creates and configures the looping HTMLAudioElement for background music.
+     */
     AudioManager.prototype.initBgm = function() {
         var self = this;
         this.bgmElement = new Audio();
@@ -81,6 +91,10 @@
         this.setTrack(this.currentTrackIndex);
     };
 
+    /**
+     * Switches the active background music track by index (wrapping around).
+     * @param {number} index - Track index in `BGM_TRACKS`.
+     */
     AudioManager.prototype.setTrack = function(index) {
         this.currentTrackIndex = (index + BGM_TRACKS.length) % BGM_TRACKS.length;
         if (this.bgmElement) {
@@ -96,10 +110,16 @@
         }
     };
 
+    /**
+     * Advances to the next background music track.
+     */
     AudioManager.prototype.nextTrack = function() {
         this.setTrack(this.currentTrackIndex + 1);
     };
 
+    /**
+     * Starts or resumes background music playback if enabled.
+     */
     AudioManager.prototype.playMusic = function() {
         if (!this.musicEnabled || !this.bgmElement) return;
         this.bgmElement.volume = this.musicVolume;
@@ -107,12 +127,19 @@
         if (playPromise) playPromise.catch(function() {});
     };
 
+    /**
+     * Pauses background music playback.
+     */
     AudioManager.prototype.pauseMusic = function() {
         if (this.bgmElement) {
             this.bgmElement.pause();
         }
     };
 
+    /**
+     * Enables or disables background music and persists the preference.
+     * @param {boolean} enabled
+     */
     AudioManager.prototype.setMusicEnabled = function(enabled) {
         this.musicEnabled = enabled;
         if (this.bgmElement) {
@@ -128,6 +155,10 @@
         }
     };
 
+    /**
+     * Enables or disables procedural sound effects and persists the preference.
+     * @param {boolean} enabled
+     */
     AudioManager.prototype.setSoundEnabled = function(enabled) {
         this.soundEnabled = enabled;
         if (window.WebSlingerStorage) {
@@ -135,6 +166,10 @@
         }
     };
 
+    /**
+     * Sets background music volume clamped to `[0, 1]`.
+     * @param {number} vol
+     */
     AudioManager.prototype.setMusicVolume = function(vol) {
         this.musicVolume = Math.max(0, Math.min(1, vol));
         if (this.bgmElement && this.musicEnabled) {
@@ -145,6 +180,10 @@
         }
     };
 
+    /**
+     * Sets synthesized sound effect volume clamped to `[0, 1]`.
+     * @param {number} vol
+     */
     AudioManager.prototype.setSoundVolume = function(vol) {
         this.soundVolume = Math.max(0, Math.min(1, vol));
         if (window.WebSlingerStorage) {
@@ -154,6 +193,10 @@
 
     // --- PROCEDURAL SOUND EFFECTS (Web Audio API) ---
 
+    /**
+     * Synthesizes and plays a named sound effect using Web Audio oscillators.
+     * @param {'thwip'|'jump'|'land'|'hit'|'enemyDefeat'|'powerup'|'boost'|'gameover'|'click'|'combo'} name
+     */
     AudioManager.prototype.playSfx = function(name) {
         if (!this.soundEnabled || !this.ctx || this.soundVolume <= 0) return;
         if (this.ctx.state === 'suspended') {
