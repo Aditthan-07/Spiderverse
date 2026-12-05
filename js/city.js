@@ -5,6 +5,13 @@
 (function(window) {
     'use strict';
 
+    /**
+     * Represents a single procedurally generated skyscraper with rooftop props and web anchors.
+     * @constructor
+     * @param {Object} game
+     * @param {number} x
+     * @param {{width?: number, topY?: number}} [opts]
+     */
     function Skyscraper(game, x, opts) {
         this.game = game;
         this.canvas = game.canvas;
@@ -26,6 +33,9 @@
         this.generateAnchors();
     }
 
+    /**
+     * Populates roof-edge, spire, and crane web-swing anchor coordinates for this building.
+     */
     Skyscraper.prototype.generateAnchors = function() {
         // Rooftop anchors
         this.anchors.push({
@@ -61,6 +71,12 @@
         }
     };
 
+    /**
+     * Draws rooftop props, building facade, windows, and solid ledge when visible on screen.
+     * @param {CanvasRenderingContext2D} ctx
+     * @param {number} cameraX
+     * @param {number} time
+     */
     Skyscraper.prototype.draw = function(ctx, cameraX, time) {
         var rx = this.x - cameraX;
         var ry = this.topY;
@@ -135,6 +151,11 @@
         ctx.fillRect(rx, ry + 10, w, 4);
     };
 
+    /**
+     * Streams procedural skyscrapers ahead of the camera and resolves optimal web-swing anchors.
+     * @constructor
+     * @param {Object} game
+     */
     function CityCanyon(game) {
         this.game = game;
         this.canvas = game.canvas;
@@ -142,6 +163,9 @@
         this.init();
     }
 
+    /**
+     * Resets and generates the initial sequence of starting skyscrapers.
+     */
     CityCanyon.prototype.init = function() {
         this.buildings = [];
         var curX = 0;
@@ -158,6 +182,10 @@
         }
     };
 
+    /**
+     * Appends new skyscrapers beyond the right viewport edge and prunes buildings behind the camera.
+     * @param {number} cameraX
+     */
     CityCanyon.prototype.update = function(cameraX) {
         var lastB = this.buildings[this.buildings.length - 1];
         var viewRight = cameraX + this.canvas.width + 400;
@@ -176,6 +204,12 @@
         });
     };
 
+    /**
+     * Finds the best forward/overhead web anchor for the given player coordinates.
+     * @param {number} playerX
+     * @param {number} playerY
+     * @returns {{x: number, y: number, type: string}|null}
+     */
     CityCanyon.prototype.findBestAnchor = function(playerX, playerY) {
         var bestAnchor = null;
         var minScore = Infinity;
