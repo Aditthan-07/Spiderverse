@@ -5,3 +5,7 @@ Thumbs.db
 .env
 .env.*
 node_modules/
+coverage/
+temp_edge_profile/
+.vscode/
+.idea/
