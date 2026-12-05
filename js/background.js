@@ -5,6 +5,11 @@
 (function(window) {
     'use strict';
 
+    /**
+     * Multi-layer parallax night skyline renderer (stars, moon, clouds, distant & mid-ground buildings).
+     * @constructor
+     * @param {HTMLCanvasElement} canvas
+     */
     function CityBackground(canvas) {
         this.canvas = canvas;
         this.stars = [];
@@ -15,6 +20,9 @@
         this.initStaticElements();
     }
 
+    /**
+     * Procedurally seeds static stars, drifting clouds, and silhouette skyline geometry.
+     */
     CityBackground.prototype.initStaticElements = function() {
         // Soft, non-flashing stars
         this.stars = [];
@@ -76,6 +84,10 @@
         this.midTotalWidth = midX;
     };
 
+    /**
+     * Advances background cloud drift and internal animation timer.
+     * @param {number} dt - Frame delta time in seconds.
+     */
     CityBackground.prototype.update = function(dt) {
         this.time += dt;
         for (var i = 0; i < this.clouds.length; i++) {
@@ -86,6 +98,11 @@
         }
     };
 
+    /**
+     * Renders all parallax sky and skyline layers offset by `cameraX`.
+     * @param {CanvasRenderingContext2D} ctx
+     * @param {number} cameraX
+     */
     CityBackground.prototype.draw = function(ctx, cameraX) {
         var w = this.canvas.width;
         var h = this.canvas.height;
