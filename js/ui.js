@@ -338,7 +338,7 @@
                 this.dom.tutorialPrompt.innerHTML = '🚀 <strong>RELEASE [SWING] AT APEX TO CATAPULT ACROSS SKYLINE!</strong>';
                 this.dom.tutorialPrompt.style.display = 'block';
             } else if (this.game.enemies.length > 0) {
-                this.dom.tutorialPrompt.innerHTML = '🎯 <strong>PRESS [SPACEBAR] TO SHOOT WEBS & WEB-STRIKE VILLAINS!</strong>';
+                this.dom.tutorialPrompt.innerHTML = '🎯 <strong>PRESS [J] OR RIGHT-CLICK TO SHOOT WEBS &bull; SWING/SPRINT TO SLAM!</strong>';
                 this.dom.tutorialPrompt.style.display = 'block';
             } else {
                 this.dom.tutorialPrompt.style.display = 'none';

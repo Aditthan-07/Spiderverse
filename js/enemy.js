@@ -316,7 +316,7 @@
                 ctx.fillStyle = '#ff4757';
                 ctx.font = 'bold 9px "Arial Black", sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('[SPACE: STRIKE]', rx + this.width / 2, ry - 14);
+                ctx.fillText('[J: WEB / SLAM]', rx + this.width / 2, ry - 14);
                 ctx.restore();
             }
         }
