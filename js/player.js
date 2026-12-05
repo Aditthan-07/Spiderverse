@@ -28,6 +28,12 @@
     }
 
     // --- PLAYER WEB SHOOTER PROJECTILE ---
+    /**
+     * Web projectile fired horizontally by Spider-Man toward oncoming villains.
+     * @constructor
+     * @param {Object} game
+     * @param {Object} opts
+     */
     function WebProjectile(game, opts) {
         this.game = game;
         this.ctx = game.ctx;
@@ -92,6 +98,11 @@
     };
 
     // --- SPIDER-MAN HERO CLASS ---
+    /**
+     * Playable Spider-Man controller handling pendulum web-swinging, rooftop locomotion, and combat.
+     * @constructor
+     * @param {Object} game
+     */
     function SpiderMan(game) {
         this.game = game;
         this.canvas = game.canvas;
@@ -147,6 +158,9 @@
         this.maxComboTimer = 3.5;
     }
 
+    /**
+     * Resets Spider-Man position, momentum, health, ammo, and active status timers for a new run.
+     */
     SpiderMan.prototype.reset = function() {
         this.x = 80;
         this.y = 120;
@@ -178,6 +192,10 @@
         this.spiderSenseTimer = duration || 9;
     };
 
+    /**
+     * Applies damage unless invincible or protected by Spider-Sense, triggering trauma and game over at 0 HP.
+     * @param {number} amount
+     */
     SpiderMan.prototype.takeDamage = function(amount) {
         if (this.invincibleTimer > 0 || this.spiderSenseTimer > 0) return;
 
@@ -213,6 +231,9 @@
 
     // --- SPACEBAR WEB SHOOTERS ---
 
+    /**
+     * Fires a web projectile if ammo is available, applying Spider-Sense damage/speed boosts.
+     */
     SpiderMan.prototype.shoot = function() {
         if (this.web <= 0) {
             var fx = window.WebSlingerEffects;
@@ -245,6 +266,9 @@
 
     // --- WEB SWINGING & CATAPULT PHYSICS ---
 
+    /**
+     * Attaches a web line to the best overhead building anchor and initializes pendulum swing velocity.
+     */
     SpiderMan.prototype.startSwing = function() {
         if (this.isSwinging) return;
 
@@ -289,6 +313,11 @@
         }
     };
 
+    /**
+     * Integrates pendulum angular physics, player pumping, and auto-release at the forward arc apex.
+     * @param {number} dt
+     * @param {Object} input
+     */
     SpiderMan.prototype.updateSwing = function(dt, input) {
         if (!this.anchor) {
             this.releaseSwing();
@@ -344,6 +373,9 @@
         }
     };
 
+    /**
+     * Releases the active web line and imparts an upward/forward catapult boost.
+     */
     SpiderMan.prototype.releaseSwing = function() {
         if (!this.isSwinging) return;
         var isShort = (this.webLength < 180);
@@ -544,6 +576,10 @@
     };
 
     // Clean, robust rooftop collision resolution without edge jitter
+    /**
+     * Resolves landing collisions between Spider-Man and skyscraper rooftops.
+     * @param {Array<Object>} buildings
+     */
     SpiderMan.prototype.resolveSkyscraperCollision = function(buildings) {
         if (this.isSwinging) {
             this.onGround = false;
@@ -720,6 +756,10 @@
         ctx.restore();
     };
 
+    /**
+     * Returns the player's collision hitbox inset slightly from sprite bounds.
+     * @returns {{x: number, y: number, width: number, height: number}}
+     */
     SpiderMan.prototype.getHitbox = function() {
         return {
             x: this.x + 4,
