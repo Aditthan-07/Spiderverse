@@ -5,6 +5,11 @@
 (function(window) {
     'use strict';
 
+    /**
+     * Manages DOM HUD updates, menu navigation, settings synchronization, and modals.
+     * @constructor
+     * @param {Object} game
+     */
     function UIManager(game) {
         this.game = game;
         this.dom = {
@@ -211,6 +216,9 @@
         }
     };
 
+    /**
+     * Synchronizes Settings modal controls with values stored in `WebSlingerStorage`.
+     */
     UIManager.prototype.syncSettingsUI = function() {
         var s = (window.WebSlingerStorage && window.WebSlingerStorage.getSettings()) || {};
         if (this.dom.settingMusicToggle) this.dom.settingMusicToggle.checked = !!s.musicEnabled;
@@ -262,6 +270,10 @@
         if (this.dom.modalOverlay) this.dom.modalOverlay.style.display = 'none';
     };
 
+    /**
+     * Populates and displays the Game Over summary modal.
+     * @param {{score?: number, highScore?: number, enemiesDefeated?: number, distance?: number, maxCombo?: number, isNewHigh?: boolean, cause?: string}} stats
+     */
     UIManager.prototype.showGameOver = function(stats) {
         this.showModal('gameover');
         if (this.dom.finalScore) this.dom.finalScore.textContent = (stats.score || 0).toLocaleString();
@@ -276,6 +288,14 @@
         }
     };
 
+    /**
+     * Updates HUD health hearts, web gauge, mission label, combo/boost badges, and tutorial prompts.
+     * @param {Object} player
+     * @param {number} score
+     * @param {number} highScore
+     * @param {number} distance
+     * @param {number} combo
+     */
     UIManager.prototype.updateHUD = function(player, score, highScore, distance, combo) {
         if (!player) return;
 

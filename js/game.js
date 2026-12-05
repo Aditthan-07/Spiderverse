@@ -12,6 +12,10 @@
         GAMEOVER: 'GAMEOVER'
     };
 
+    /**
+     * Master game coordinator managing the RAF loop, state machine, collisions, and subsystems.
+     * @constructor
+     */
     function Game() {
         this.canvas = document.getElementById('game-canvas');
         this.ctx = this.canvas.getContext('2d');
@@ -77,6 +81,9 @@
         this.handleResize();
     };
 
+    /**
+     * Scales canvas display dimensions to fit the viewport while maintaining a 16:9 aspect ratio.
+     */
     Game.prototype.handleResize = function() {
         var container = document.getElementById('canvas-container');
         if (!container) return;
@@ -97,6 +104,9 @@
         this.canvas.style.height = Math.floor(targetH) + 'px';
     };
 
+    /**
+     * Starts a fresh gameplay session from the beginning.
+     */
     Game.prototype.start = function() {
         this.state = STATE.PLAYING;
         this.score = 0;
@@ -140,6 +150,10 @@
         this.ui.showMainMenu();
     };
 
+    /**
+     * Adds points multiplied by active combo and Spider-Sense multipliers.
+     * @param {number} points
+     */
     Game.prototype.addScore = function(points) {
         var comboMultiplier = Math.max(1, this.player.combo);
         var boostMultiplier = (this.player.spiderSenseTimer > 0) ? 2 : 1;
@@ -163,6 +177,9 @@
         this.powerups.push(powerup);
     };
 
+    /**
+     * Resolves projectile, player-enemy, and powerup collisions for the current frame.
+     */
     Game.prototype.checkCollisions = function() {
         var self = this;
         var pBox = this.player.getHitbox();
@@ -224,6 +241,12 @@
         }
     };
 
+    /**
+     * Tests axis-aligned bounding box overlap between two rectangles.
+     * @param {{x: number, y: number, width: number, height: number}} r1
+     * @param {{x: number, y: number, width: number, height: number}} r2
+     * @returns {boolean}
+     */
     Game.prototype.rectIntersect = function(r1, r2) {
         return !(r2.x > r1.x + r1.width ||
                  r2.x + r2.width < r1.x ||
@@ -256,6 +279,10 @@
         });
     };
 
+    /**
+     * Advances simulation state by `dt` seconds.
+     * @param {number} dt
+     */
     Game.prototype.update = function(dt) {
         this.time += dt;
 
@@ -337,6 +364,9 @@
         this.input.consumePresses();
     };
 
+    /**
+     * Renders the current frame onto the 2D canvas.
+     */
     Game.prototype.draw = function() {
         this.ctx.clearRect(0, 0, this.width, this.height);
 

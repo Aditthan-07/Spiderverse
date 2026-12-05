@@ -5,6 +5,10 @@
 (function(window) {
     'use strict';
 
+    /**
+     * Unified keyboard, mouse, and touch input state manager.
+     * @constructor
+     */
     function InputManager() {
         this.left = false;
         this.right = false;
@@ -183,6 +187,9 @@
         bindButton('btn-pause', function() { self.pausePressed = true; }, function() {});
     };
 
+    /**
+     * Clears one-frame edge-triggered press flags after each update tick.
+     */
     InputManager.prototype.consumePresses = function() {
         this.swingPressed = false;
         this.jumpPressed = false;
@@ -191,6 +198,9 @@
         this.pausePressed = false;
     };
 
+    /**
+     * Resets all held and edge-triggered input flags to false.
+     */
     InputManager.prototype.reset = function() {
         this.left = false;
         this.right = false;
