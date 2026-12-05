@@ -5,6 +5,11 @@
 (function(window) {
     'use strict';
 
+    /**
+     * Horizontal tracking camera with lookahead and quadratic trauma screen shake.
+     * @constructor
+     * @param {HTMLCanvasElement} canvas
+     */
     function Camera(canvas) {
         this.canvas = canvas;
         this.x = 0;
@@ -21,6 +26,9 @@
         this.traumaDecay = 1.6; // per second
     }
 
+    /**
+     * Resets camera position and clears any active trauma/shake offsets.
+     */
     Camera.prototype.reset = function() {
         this.x = 0;
         this.targetX = 0;
@@ -31,12 +39,21 @@
         this.shakeAngle = 0;
     };
 
+    /**
+     * Adds screen-shake trauma clamped to `[0, 1]` when screen shake is enabled.
+     * @param {number} amount - Trauma increment between 0 and 1.
+     */
     Camera.prototype.addTrauma = function(amount) {
         var settings = (window.WebSlingerStorage && window.WebSlingerStorage.getSettings()) || { screenShake: true };
         if (!settings.screenShake) return;
         this.trauma = Math.min(1.0, this.trauma + amount);
     };
 
+    /**
+     * Smoothly interpolates horizontal camera tracking and decays screen trauma.
+     * @param {number} playerX - Current world X coordinate of the player.
+     * @param {number} dt - Elapsed frame delta time in seconds.
+     */
     Camera.prototype.update = function(playerX, dt) {
         dt = dt || 1 / 60;
 
@@ -63,6 +80,10 @@
         }
     };
 
+    /**
+     * Applies camera shake translation and rotation to the 2D canvas context.
+     * @param {CanvasRenderingContext2D} ctx
+     */
     Camera.prototype.applyTransform = function(ctx) {
         ctx.save();
         if (this.trauma > 0) {
@@ -74,6 +95,10 @@
         }
     };
 
+    /**
+     * Restores the canvas context state saved by `applyTransform`.
+     * @param {CanvasRenderingContext2D} ctx
+     */
     Camera.prototype.restoreTransform = function(ctx) {
         ctx.restore();
     };
