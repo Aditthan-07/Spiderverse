@@ -18,6 +18,7 @@
             soundEnabled: true,
             musicVolume: 0.6,
             soundVolume: 0.8,
+            soundtrackIndex: 0,
             difficulty: 'normal', // 'easy', 'normal', 'hard'
             screenShake: true,
             particles: true

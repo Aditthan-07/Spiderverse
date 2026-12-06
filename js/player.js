@@ -138,6 +138,7 @@
 
         // Animation & Timers
         this.animTime = 0;
+        this.runFrameTimer = 0;
         this.runFrameIndex = 0;
         this.shootPoseTimer = 0;
         this.trailTimer = 0;
@@ -177,6 +178,8 @@
         this.combo = 0;
         this.comboTimer = 0;
         this.onGround = false;
+        this.runFrameTimer = 0;
+        this.runFrameIndex = 0;
         this.hasDangerWarning = false;
     };
 
@@ -476,7 +479,7 @@
                 }
 
                 // Jump from rooftop (SPACE)
-                if (input.jumpPressed || input.swingPressed) {
+                if (input.jumpPressed) {
                     this.vy = input.sprint ? -530 : -480;
                     this.onGround = false;
                     this.hasAirJumped = false;
@@ -548,10 +551,13 @@
         // Running animation frame cycle (faster frame rate during sprint)
         if (this.onGround && Math.abs(this.vx) > 10) {
             var frameInterval = input.sprint ? 0.07 : 0.12;
-            if (this.animTime % frameInterval < dt) {
+            this.runFrameTimer += dt;
+            if (this.runFrameTimer >= frameInterval) {
+                this.runFrameTimer -= frameInterval;
                 this.runFrameIndex = (this.runFrameIndex + 1) % this.runningCycle.length;
             }
         } else {
+            this.runFrameTimer = 0;
             this.runFrameIndex = 0;
         }
 
@@ -563,6 +569,10 @@
 
         // Street Canyon Web Safety Bounce
         if (this.y > this.canvas.height - 30) {
+            if (this.isSwinging) {
+                this.isSwinging = false;
+                this.anchor = null;
+            }
             this.y = this.canvas.height - 40;
             this.vy = -540;
             this.takeDamage(1);

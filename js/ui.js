@@ -43,6 +43,7 @@
             goCause: document.getElementById('go-cause'),
 
             menuHighScore: document.getElementById('menu-high-score'),
+            hudMuteToggle: document.getElementById('hud-mute-toggle'),
 
             settingMusicToggle: document.getElementById('setting-music-toggle'),
             settingSoundtrack: document.getElementById('setting-soundtrack'),
@@ -54,6 +55,8 @@
             settingParticles: document.getElementById('setting-particles'),
             settingResetStats: document.getElementById('setting-reset-stats')
         };
+
+        this._hudCache = {};
 
         this.initEventListeners();
         this.syncSettingsUI();
@@ -140,23 +143,26 @@
             });
         });
 
-        var hudMute = document.getElementById('hud-mute-toggle');
+        var hudMute = this.dom.hudMuteToggle;
         if (hudMute) {
             hudMute.addEventListener('click', function() {
-                clickSound();
-                var s = window.WebSlingerStorage.getSettings();
-                var newState = !s.musicEnabled;
+                var s = (window.WebSlingerStorage && window.WebSlingerStorage.getSettings()) || {};
+                var newState = !(s.musicEnabled || s.soundEnabled);
                 if (audio) {
                     audio.setMusicEnabled(newState);
                     audio.setSoundEnabled(newState);
+                } else if (window.WebSlingerStorage) {
+                    window.WebSlingerStorage.updateSettings({ musicEnabled: newState, soundEnabled: newState });
                 }
-                hudMute.innerHTML = newState ? '🔊' : '🔇';
+                self.syncSettingsUI();
+                if (newState) clickSound();
             });
         }
 
         if (this.dom.settingMusicToggle) {
             this.dom.settingMusicToggle.addEventListener('change', function(e) {
                 if (audio) audio.setMusicEnabled(e.target.checked);
+                self.syncSettingsUI();
             });
         }
 
@@ -170,6 +176,7 @@
         if (this.dom.settingSoundToggle) {
             this.dom.settingSoundToggle.addEventListener('change', function(e) {
                 if (audio) audio.setSoundEnabled(e.target.checked);
+                self.syncSettingsUI();
             });
         }
 
@@ -229,6 +236,10 @@
         if (this.dom.settingDifficulty) this.dom.settingDifficulty.value = s.difficulty || 'normal';
         if (this.dom.settingShake) this.dom.settingShake.checked = s.screenShake !== false;
         if (this.dom.settingParticles) this.dom.settingParticles.checked = s.particles !== false;
+        if (this.dom.hudMuteToggle) {
+            var isAudible = (s.musicEnabled !== false) || (s.soundEnabled !== false);
+            this.dom.hudMuteToggle.textContent = isAudible ? '🔊' : '🔇';
+        }
     };
 
     UIManager.prototype.updateMenuStats = function() {
@@ -238,20 +249,20 @@
     };
 
     UIManager.prototype.showMainMenu = function() {
-        this.dom.mainMenu.style.display = 'flex';
-        this.dom.hud.style.display = 'none';
+        if (this.dom.mainMenu) this.dom.mainMenu.style.display = 'flex';
+        if (this.dom.hud) this.dom.hud.style.display = 'none';
         this.hideModals();
         this.updateMenuStats();
     };
 
     UIManager.prototype.showGameHUD = function() {
-        this.dom.mainMenu.style.display = 'none';
-        this.dom.hud.style.display = 'flex';
+        if (this.dom.mainMenu) this.dom.mainMenu.style.display = 'none';
+        if (this.dom.hud) this.dom.hud.style.display = 'flex';
         this.hideModals();
     };
 
     UIManager.prototype.showModal = function(name) {
-        this.dom.modalOverlay.style.display = 'flex';
+        if (this.dom.modalOverlay) this.dom.modalOverlay.style.display = 'flex';
         var modals = [
             this.dom.pauseModal,
             this.dom.gameoverModal,
@@ -299,10 +310,22 @@
     UIManager.prototype.updateHUD = function(player, score, highScore, distance, combo) {
         if (!player) return;
 
-        if (this.dom.scoreDisplay) this.dom.scoreDisplay.textContent = Math.floor(score).toLocaleString();
-        if (this.dom.highScoreDisplay) this.dom.highScoreDisplay.textContent = Math.floor(highScore).toLocaleString();
+        var cache = this._hudCache;
+        var scoreInt = Math.floor(score);
+        if (this.dom.scoreDisplay && cache.score !== scoreInt) {
+            cache.score = scoreInt;
+            this.dom.scoreDisplay.textContent = scoreInt.toLocaleString();
+        }
 
-        if (this.dom.healthContainer) {
+        var highInt = Math.floor(highScore);
+        if (this.dom.highScoreDisplay && cache.highScore !== highInt) {
+            cache.highScore = highInt;
+            this.dom.highScoreDisplay.textContent = highInt.toLocaleString();
+        }
+
+        if (this.dom.healthContainer && (cache.health !== player.health || cache.maxHealth !== player.maxHealth)) {
+            cache.health = player.health;
+            cache.maxHealth = player.maxHealth;
             var heartsHtml = '';
             for (var i = 0; i < player.maxHealth; i++) {
                 if (i < player.health) {
@@ -314,7 +337,9 @@
             this.dom.healthContainer.innerHTML = heartsHtml;
         }
 
-        if (this.dom.webBarFill && this.dom.webText) {
+        if (this.dom.webBarFill && this.dom.webText && (cache.web !== player.web || cache.maxWeb !== player.maxWeb)) {
+            cache.web = player.web;
+            cache.maxWeb = player.maxWeb;
             var webPercent = Math.max(0, Math.min(100, (player.web / player.maxWeb) * 100));
             this.dom.webBarFill.style.width = webPercent + '%';
             this.dom.webText.textContent = player.web + ' / ' + player.maxWeb;
@@ -327,25 +352,40 @@
 
         var lvl = this.game.levelManager;
         if (lvl && this.dom.missionText) {
-            this.dom.missionText.textContent = 'LEVEL ' + lvl.currentLevel + ' — ' + lvl.currentConfig.name + ' (' + lvl.villainsDefeatedInLevel + '/' + lvl.currentConfig.villainsRequired + ' DEFEATED)';
-        }
-
-        if (this.dom.tutorialPrompt) {
-            if (!player.isSwinging && player.y > 220) {
-                this.dom.tutorialPrompt.innerHTML = '🕸️ <strong>HOLD [W / ↑ / CLICK] TO SWING</strong> ➔ <strong>RELEASE TO LAUNCH!</strong>';
-                this.dom.tutorialPrompt.style.display = 'block';
-            } else if (player.isSwinging) {
-                this.dom.tutorialPrompt.innerHTML = '🚀 <strong>RELEASE [SWING] AT APEX TO CATAPULT ACROSS SKYLINE!</strong>';
-                this.dom.tutorialPrompt.style.display = 'block';
-            } else if (this.game.enemies.length > 0) {
-                this.dom.tutorialPrompt.innerHTML = '🎯 <strong>PRESS [J] OR RIGHT-CLICK TO SHOOT WEBS &bull; SWING/SPRINT TO SLAM!</strong>';
-                this.dom.tutorialPrompt.style.display = 'block';
-            } else {
-                this.dom.tutorialPrompt.style.display = 'none';
+            var missionStr = 'LEVEL ' + lvl.currentLevel + ' — ' + lvl.currentConfig.name + ' (' + lvl.villainsDefeatedInLevel + '/' + lvl.currentConfig.villainsRequired + ' DEFEATED)';
+            if (cache.mission !== missionStr) {
+                cache.mission = missionStr;
+                this.dom.missionText.textContent = missionStr;
             }
         }
 
-        if (this.dom.comboBadge && this.dom.comboText) {
+        if (this.dom.tutorialPrompt) {
+            var promptKey = 'none';
+            var promptHtml = '';
+            if (!player.isSwinging && player.y > 220) {
+                promptKey = 'swing';
+                promptHtml = '🕸️ <strong>HOLD [W / ↑ / CLICK] TO SWING</strong> ➔ <strong>RELEASE TO LAUNCH!</strong>';
+            } else if (player.isSwinging) {
+                promptKey = 'release';
+                promptHtml = '🚀 <strong>RELEASE [SWING] AT APEX TO CATAPULT ACROSS SKYLINE!</strong>';
+            } else if (this.game.enemies.length > 0) {
+                promptKey = 'combat';
+                promptHtml = '🎯 <strong>PRESS [J] OR RIGHT-CLICK TO SHOOT WEBS &bull; SWING/SPRINT TO SLAM!</strong>';
+            }
+
+            if (cache.promptKey !== promptKey) {
+                cache.promptKey = promptKey;
+                if (promptKey === 'none') {
+                    this.dom.tutorialPrompt.style.display = 'none';
+                } else {
+                    this.dom.tutorialPrompt.innerHTML = promptHtml;
+                    this.dom.tutorialPrompt.style.display = 'block';
+                }
+            }
+        }
+
+        if (this.dom.comboBadge && this.dom.comboText && cache.combo !== combo) {
+            cache.combo = combo;
             if (combo > 1) {
                 this.dom.comboBadge.style.display = 'flex';
                 this.dom.comboText.textContent = 'COMBO x' + combo;
@@ -355,11 +395,15 @@
         }
 
         if (this.dom.boostBadge && this.dom.boostTimer) {
-            if (player.spiderSenseTimer > 0) {
-                this.dom.boostBadge.style.display = 'flex';
-                this.dom.boostTimer.textContent = player.spiderSenseTimer.toFixed(1) + 's';
-            } else {
-                this.dom.boostBadge.style.display = 'none';
+            var boostText = player.spiderSenseTimer > 0 ? player.spiderSenseTimer.toFixed(1) + 's' : '';
+            if (cache.boostText !== boostText) {
+                cache.boostText = boostText;
+                if (boostText) {
+                    this.dom.boostBadge.style.display = 'flex';
+                    this.dom.boostTimer.textContent = boostText;
+                } else {
+                    this.dom.boostBadge.style.display = 'none';
+                }
             }
         }
     };
