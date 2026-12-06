@@ -109,14 +109,9 @@
             fx.addPopup(this.game.player.x + this.game.player.width / 2, this.game.player.y - 10, 'AMMO RECHARGED!', '#70d6ff', 20);
         }
 
-        // Show wave alert banner
-        var hudLevel = document.getElementById('hud-level-text');
-        if (hudLevel) {
-            hudLevel.textContent = 'LEVEL ' + this.currentLevel + ': ' + this.currentConfig.name;
-            hudLevel.parentElement.classList.add('level-up-flash');
-            setTimeout(function() {
-                hudLevel.parentElement.classList.remove('level-up-flash');
-            }, 2500);
+        // Trigger wave alert flash in UI
+        if (this.game.ui && typeof this.game.ui.triggerLevelUpFlash === 'function') {
+            this.game.ui.triggerLevelUpFlash();
         }
     };
 

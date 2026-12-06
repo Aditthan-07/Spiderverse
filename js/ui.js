@@ -20,6 +20,7 @@
             gameoverModal: document.getElementById('modal-gameover'),
             howToPlayModal: document.getElementById('modal-how-to-play'),
             settingsModal: document.getElementById('modal-settings'),
+            confirmResetModal: document.getElementById('modal-confirm-reset'),
             
             scoreDisplay: document.getElementById('hud-score'),
             highScoreDisplay: document.getElementById('hud-highscore'),
@@ -53,10 +54,14 @@
             settingDifficulty: document.getElementById('setting-difficulty'),
             settingShake: document.getElementById('setting-shake'),
             settingParticles: document.getElementById('setting-particles'),
-            settingResetStats: document.getElementById('setting-reset-stats')
+            settingResetStats: document.getElementById('setting-reset-stats'),
+            resetStatusMsg: document.getElementById('reset-status-msg'),
+            btnConfirmReset: document.getElementById('btn-confirm-reset'),
+            btnCancelReset: document.getElementById('btn-cancel-reset')
         };
 
         this._hudCache = {};
+        this._levelFlashTimer = null;
 
         this.initEventListeners();
         this.syncSettingsUI();
@@ -213,12 +218,32 @@
 
         if (this.dom.settingResetStats) {
             this.dom.settingResetStats.addEventListener('click', function() {
-                if (confirm('Are you sure you want to reset all high scores and records?')) {
+                clickSound();
+                self.showModal('confirm-reset');
+            });
+        }
+
+        if (this.dom.btnConfirmReset) {
+            this.dom.btnConfirmReset.addEventListener('click', function() {
+                if (window.WebSlingerStorage) {
                     window.WebSlingerStorage.resetStats();
-                    self.updateMenuStats();
-                    clickSound();
-                    alert('Stats reset successfully!');
                 }
+                self.updateMenuStats();
+                clickSound();
+                self.showModal('settings');
+                if (self.dom.resetStatusMsg) {
+                    self.dom.resetStatusMsg.textContent = 'Records cleared!';
+                    setTimeout(function() {
+                        if (self.dom.resetStatusMsg) self.dom.resetStatusMsg.textContent = '';
+                    }, 2500);
+                }
+            });
+        }
+
+        if (this.dom.btnCancelReset) {
+            this.dom.btnCancelReset.addEventListener('click', function() {
+                clickSound();
+                self.showModal('settings');
             });
         }
     };
@@ -267,7 +292,8 @@
             this.dom.pauseModal,
             this.dom.gameoverModal,
             this.dom.howToPlayModal,
-            this.dom.settingsModal
+            this.dom.settingsModal,
+            this.dom.confirmResetModal
         ];
         modals.forEach(function(m) { if (m) m.style.display = 'none'; });
 
@@ -275,6 +301,7 @@
         if (name === 'gameover' && this.dom.gameoverModal) this.dom.gameoverModal.style.display = 'block';
         if (name === 'how-to-play' && this.dom.howToPlayModal) this.dom.howToPlayModal.style.display = 'block';
         if (name === 'settings' && this.dom.settingsModal) this.dom.settingsModal.style.display = 'block';
+        if (name === 'confirm-reset' && this.dom.confirmResetModal) this.dom.confirmResetModal.style.display = 'block';
     };
 
     UIManager.prototype.hideModals = function() {
@@ -406,6 +433,21 @@
                 }
             }
         }
+    };
+
+    /**
+     * Highlights the HUD level badge briefly when advancing to a new stage.
+     */
+    UIManager.prototype.triggerLevelUpFlash = function() {
+        var badge = this.dom.missionText && this.dom.missionText.parentElement;
+        if (!badge) return;
+        badge.classList.add('level-up-flash');
+        if (this._levelFlashTimer) {
+            clearTimeout(this._levelFlashTimer);
+        }
+        this._levelFlashTimer = setTimeout(function() {
+            badge.classList.remove('level-up-flash');
+        }, 2500);
     };
 
     window.WebSlingerUI = UIManager;

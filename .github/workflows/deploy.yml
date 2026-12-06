@@ -27,10 +27,17 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
+      - name: Package minimal runtime site
+        run: |
+          mkdir -p _site
+          cp index.html _site/
+          cp -r css js audio images fonts _site/
+          rm -f _site/images/whole.psd
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          path: '_site'
 
       - name: Deploy to GitHub Pages
         id: deployment
