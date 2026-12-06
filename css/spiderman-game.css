@@ -744,6 +744,6 @@ html, body {
     .touch-btn { width: 52px; height: 52px; font-size: 18px; }
 }
 
-@media (min-width: 1024px) {
+@media (hover: hover) and (pointer: fine) {
     #touch-controls { display: none; }
 }
