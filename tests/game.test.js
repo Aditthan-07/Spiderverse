@@ -233,3 +233,88 @@ test('Enemy and LevelManager scale speed and cooldowns with difficultyMultiplier
     hardLevel.onEnemyDefeated();
     assert.ok(hardLevel.spawnTimer < normalLevel.spawnTimer);
 });
+
+test('SpiderMan street bounce releases active swing cleanly', () => {
+    const { sandbox, windowObj, mockCanvas } = createBaseSandbox();
+    loadModule('js/player.js', sandbox);
+
+    const game = {
+        canvas: mockCanvas,
+        ctx: mockCanvas.getContext('2d'),
+        camera: { x: 0, addTrauma: () => {} },
+        enemyProjectiles: [],
+        gameover: () => {}
+    };
+    const player = new windowObj.WebSlingerPlayer(game);
+    player.isSwinging = true;
+    player.anchor = { x: 200, y: 10 };
+    player.webLength = 600;
+    player.swingAngle = 0;
+
+    player.update(0.016, { swing: true, left: false, right: false, down: false, jumpPressed: false, swingPressed: false, sprint: false });
+    assert.equal(player.isSwinging, false);
+    assert.equal(player.anchor, null);
+    assert.equal(player.vy, -540);
+});
+
+test('LevelManager.levelUp delegates HUD flash animation to UIManager', () => {
+    const { sandbox, windowObj, mockCanvas } = createBaseSandbox();
+    loadModule('js/level.js', sandbox);
+
+    let flashed = 0;
+    const game = {
+        canvas: mockCanvas,
+        ctx: mockCanvas.getContext('2d'),
+        enemies: [],
+        player: { x: 0, y: 0, width: 38, addWeb: () => {}, heal: () => {} },
+        ui: { triggerLevelUpFlash: () => { flashed++; } }
+    };
+    const lvl = new windowObj.WebSlingerLevelManager(game);
+    lvl.levelUp();
+    assert.equal(lvl.currentLevel, 2);
+    assert.equal(flashed, 1);
+});
+
+test('UIManager.updateHUD caches DOM writes across unchanged frames', () => {
+    const { sandbox, windowObj } = createBaseSandbox();
+    loadModule('js/storage.js', sandbox);
+
+    let healthWrites = 0;
+    let scoreWrites = 0;
+    const makeNode = (onSet) => ({
+        style: {},
+        classList: { add: () => {}, remove: () => {} },
+        set innerHTML(v) { this._html = v; if (onSet) onSet(); },
+        get innerHTML() { return this._html || ''; },
+        set textContent(v) { this._txt = v; if (onSet) onSet(); },
+        get textContent() { return this._txt || ''; }
+    });
+
+    const elements = {
+        'hud-score': makeNode(() => { scoreWrites++; }),
+        'hud-highscore': makeNode(),
+        'hud-health': makeNode(() => { healthWrites++; }),
+        'hud-web-fill': makeNode(),
+        'hud-web-text': makeNode(),
+        'hud-level-text': makeNode(),
+        'hud-tutorial-prompt': makeNode(),
+        'hud-combo-badge': makeNode(),
+        'hud-combo-text': makeNode(),
+        'hud-boost-badge': makeNode(),
+        'hud-boost-timer': makeNode()
+    };
+    sandbox.document.getElementById = (id) => elements[id] || null;
+
+    loadModule('js/ui.js', sandbox);
+    const ui = new windowObj.WebSlingerUI({
+        enemies: [],
+        levelManager: { currentLevel: 1, villainsDefeatedInLevel: 0, currentConfig: { name: 'PATROL', villainsRequired: 3 } }
+    });
+
+    const player = { health: 5, maxHealth: 5, web: 35, maxWeb: 50, isSwinging: false, y: 100, spiderSenseTimer: 0 };
+    ui.updateHUD(player, 100, 500, 10, 1);
+    ui.updateHUD(player, 100, 500, 10, 1);
+
+    assert.equal(healthWrites, 1);
+    assert.equal(scoreWrites, 1);
+});
