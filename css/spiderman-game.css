@@ -714,6 +714,22 @@ html, body {
     font-size: 12px;
 }
 
+.level-up-flash {
+    animation: levelUpFlash 0.6s ease-in-out 4 alternate;
+    box-shadow: 0 0 18px rgba(241, 196, 15, 0.85);
+}
+
+@keyframes levelUpFlash {
+    from {
+        transform: scale(1);
+        border-color: var(--electric-gold);
+    }
+    to {
+        transform: scale(1.06);
+        border-color: #ffffff;
+    }
+}
+
 @media (max-width: 768px) {
     .menu-title { font-size: 48px; }
     .menu-title .subtitle-gold { font-size: 28px; }

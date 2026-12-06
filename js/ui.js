@@ -57,6 +57,7 @@
         };
 
         this._hudCache = {};
+        this._levelFlashTimer = null;
 
         this.initEventListeners();
         this.syncSettingsUI();
@@ -406,6 +407,21 @@
                 }
             }
         }
+    };
+
+    /**
+     * Highlights the HUD level badge briefly when advancing to a new stage.
+     */
+    UIManager.prototype.triggerLevelUpFlash = function() {
+        var badge = this.dom.missionText && this.dom.missionText.parentElement;
+        if (!badge) return;
+        badge.classList.add('level-up-flash');
+        if (this._levelFlashTimer) {
+            clearTimeout(this._levelFlashTimer);
+        }
+        this._levelFlashTimer = setTimeout(function() {
+            badge.classList.remove('level-up-flash');
+        }, 2500);
     };
 
     window.WebSlingerUI = UIManager;
