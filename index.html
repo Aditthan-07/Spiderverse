@@ -321,11 +321,26 @@
                                 </div>
                             </div>
                             <div class="setting-row" style="margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px;">
-                                <span class="setting-label">Reset Game Data</span>
+                                <span class="setting-label">Reset Game Data <small id="reset-status-msg" class="reset-status-msg"></small></span>
                                 <div class="setting-control">
                                     <button class="btn-danger" id="setting-reset-stats">Reset Records</button>
                                 </div>
                             </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RESET CONFIRMATION MODAL -->
+                <div class="modal-card" id="modal-confirm-reset" role="dialog" aria-modal="true" aria-labelledby="modal-reset-title">
+                    <div class="modal-header">
+                        <h2 class="modal-title title-gameover" id="modal-reset-title">RESET RECORDS?</h2>
+                        <button class="modal-close" aria-label="Close Reset Confirmation dialog">&times;</button>
+                    </div>
+                    <div class="modal-content">
+                        <p style="text-align: center; margin-bottom: 12px;">This will clear your all-time high score, best distance, max combo, and defeat records.</p>
+                        <div class="modal-actions">
+                            <button class="comic-btn primary-btn" id="btn-confirm-reset">YES, RESET RECORDS</button>
+                            <button class="comic-btn secondary-btn" id="btn-cancel-reset">CANCEL</button>
                         </div>
                     </div>
                 </div>
