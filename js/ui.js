@@ -43,6 +43,7 @@
             goCause: document.getElementById('go-cause'),
 
             menuHighScore: document.getElementById('menu-high-score'),
+            hudMuteToggle: document.getElementById('hud-mute-toggle'),
 
             settingMusicToggle: document.getElementById('setting-music-toggle'),
             settingSoundtrack: document.getElementById('setting-soundtrack'),
@@ -140,23 +141,26 @@
             });
         });
 
-        var hudMute = document.getElementById('hud-mute-toggle');
+        var hudMute = this.dom.hudMuteToggle;
         if (hudMute) {
             hudMute.addEventListener('click', function() {
-                clickSound();
-                var s = window.WebSlingerStorage.getSettings();
-                var newState = !s.musicEnabled;
+                var s = (window.WebSlingerStorage && window.WebSlingerStorage.getSettings()) || {};
+                var newState = !(s.musicEnabled || s.soundEnabled);
                 if (audio) {
                     audio.setMusicEnabled(newState);
                     audio.setSoundEnabled(newState);
+                } else if (window.WebSlingerStorage) {
+                    window.WebSlingerStorage.updateSettings({ musicEnabled: newState, soundEnabled: newState });
                 }
-                hudMute.innerHTML = newState ? '🔊' : '🔇';
+                self.syncSettingsUI();
+                if (newState) clickSound();
             });
         }
 
         if (this.dom.settingMusicToggle) {
             this.dom.settingMusicToggle.addEventListener('change', function(e) {
                 if (audio) audio.setMusicEnabled(e.target.checked);
+                self.syncSettingsUI();
             });
         }
 
@@ -170,6 +174,7 @@
         if (this.dom.settingSoundToggle) {
             this.dom.settingSoundToggle.addEventListener('change', function(e) {
                 if (audio) audio.setSoundEnabled(e.target.checked);
+                self.syncSettingsUI();
             });
         }
 
@@ -229,6 +234,10 @@
         if (this.dom.settingDifficulty) this.dom.settingDifficulty.value = s.difficulty || 'normal';
         if (this.dom.settingShake) this.dom.settingShake.checked = s.screenShake !== false;
         if (this.dom.settingParticles) this.dom.settingParticles.checked = s.particles !== false;
+        if (this.dom.hudMuteToggle) {
+            var isAudible = (s.musicEnabled !== false) || (s.soundEnabled !== false);
+            this.dom.hudMuteToggle.textContent = isAudible ? '🔊' : '🔇';
+        }
     };
 
     UIManager.prototype.updateMenuStats = function() {

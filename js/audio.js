@@ -27,14 +27,14 @@
             soundEnabled: true,
             musicEnabled: true,
             soundVolume: 0.8,
-            musicVolume: 0.7,
+            musicVolume: 0.6,
             soundtrackIndex: 0
         };
 
         this.soundEnabled = settings.soundEnabled;
         this.musicEnabled = settings.musicEnabled;
         this.soundVolume = settings.soundVolume !== undefined ? settings.soundVolume : 0.8;
-        this.musicVolume = settings.musicVolume !== undefined ? settings.musicVolume : 0.7;
+        this.musicVolume = settings.musicVolume !== undefined ? settings.musicVolume : 0.6;
         this.currentTrackIndex = settings.soundtrackIndex !== undefined ? settings.soundtrackIndex : 0;
         
         this.initAudioContext();
